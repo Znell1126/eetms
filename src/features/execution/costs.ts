@@ -1,0 +1,4 @@
+export type CostItem = { type: "LABOR" | "CONTRACTOR" | "OTHER"; amount: number };
+export type SparePartItem = { quantity: number; unitCost: number };
+export function sparePartLineTotal(part: SparePartItem) { return Number((part.quantity * part.unitCost).toFixed(2)); }
+export function maintenanceCostSummary(parts: SparePartItem[], costs: CostItem[]) { const sparePartCost = parts.reduce((total, part) => total + sparePartLineTotal(part), 0); const laborCost = costs.filter((cost) => cost.type === "LABOR").reduce((total, cost) => total + cost.amount, 0); const contractorCost = costs.filter((cost) => cost.type === "CONTRACTOR").reduce((total, cost) => total + cost.amount, 0); const otherCost = costs.filter((cost) => cost.type === "OTHER").reduce((total, cost) => total + cost.amount, 0); return { sparePartCost, laborCost, contractorCost, otherCost, totalMaintenanceCost: Number((sparePartCost + laborCost + contractorCost + otherCost).toFixed(2)) }; }

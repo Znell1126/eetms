@@ -1,0 +1,10 @@
+import { requirePermission } from "@/lib/auth/guards";
+import { prisma } from "@/lib/prisma";
+import { taskReportCsv } from "@/features/reports/summary";
+
+export async function GET() {
+  await requirePermission("report.export");
+  const tasks = await prisma.task.findMany({ where: { deletedAt: null }, include: { category: true, type: true, priority: true, department: true, team: true, equipment: true, project: true, assignments: { where: { removedAt: null }, include: { user: true } }, workLogs: { where: { deletedAt: null } }, attachments: { where: { deletedAt: null } }, spareParts: true, costs: true }, orderBy: { createdAt: "desc" } });
+  const rows = tasks.map((task) => { const sparePartCost = task.spareParts.reduce((sum, part) => sum + part.quantity.toNumber() * part.unitCost.toNumber(), 0); const otherCost = task.costs.reduce((sum, cost) => sum + cost.amount.toNumber(), 0); return { taskNumber: task.taskNumber, title: task.title, description: task.description, status: task.status, category: task.category.name, type: task.type.name, priority: task.priority.name, department: task.department.name, team: task.team?.name, area: task.area, equipment: task.equipment?.name ?? task.equipmentName, assetNumber: task.equipment?.assetNumber ?? task.assetNumber, assignees: task.assignments.map((item) => `${item.user.firstName} ${item.user.lastName}`).join("; "), dueAt: task.dueAt, completedAt: task.completedAt, closedAt: task.closedAt, workMinutes: task.workLogs.reduce((sum, log) => sum + (log.durationMinutes ?? 0), 0), workSummary: task.workLogs.map((log) => log.workDescription).join(" | "), beforePhotos: task.attachments.filter((file) => file.category === "BEFORE").length, afterPhotos: task.attachments.filter((file) => file.category === "AFTER").length, sparePartCost, otherCost, totalCost: sparePartCost + otherCost, project: task.project?.name, createdAt: task.createdAt }; });
+  return new Response("\uFEFF" + taskReportCsv(rows), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": "attachment; filename=eetms-tasks-complete.csv" } });
+}

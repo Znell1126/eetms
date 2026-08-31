@@ -1,0 +1,18 @@
+"use client";
+
+import { useActionState } from "react";
+import { ActionMessage } from "@/components/auth/action-message";
+import { Button } from "@/components/ui/button";
+import type { UserActionState } from "@/features/users/actions";
+
+type Option = { id: string; name: string; departmentId?: string };
+type Values = { employeeId?: string | null; firstName?: string; lastName?: string; nickname?: string | null; email?: string; phone?: string | null; position?: string | null; departmentId?: string | null; teamId?: string | null; roleId?: string; status?: "ACTIVE" | "INACTIVE" | "SUSPENDED" };
+type UserAction = (state: UserActionState, formData: FormData) => Promise<UserActionState>;
+
+export function UserForm({ action, values = {}, roles, departments, teams, isNew }: { action: UserAction; values?: Values; roles: Option[]; departments: Option[]; teams: Option[]; isNew: boolean }) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return <form action={formAction} className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2"><div className="sm:col-span-2"><ActionMessage {...state} /></div><Field label="รหัสพนักงาน" name="employeeId" defaultValue={values.employeeId ?? ""} required /><Field label="ชื่อ" name="firstName" defaultValue={values.firstName ?? ""} required /><Field label="นามสกุล" name="lastName" defaultValue={values.lastName ?? ""} required /><Field label="ชื่อเล่น" name="nickname" defaultValue={values.nickname ?? ""} /><Field label="อีเมล" name="email" type="email" defaultValue={values.email ?? ""} required /><Field label="โทรศัพท์" name="phone" defaultValue={values.phone ?? ""} /><Field label="ตำแหน่ง" name="position" defaultValue={values.position ?? ""} /><Select label="แผนก" name="departmentId" defaultValue={values.departmentId ?? ""} options={departments} /><Select label="ทีม" name="teamId" defaultValue={values.teamId ?? ""} options={teams} /><Select label="บทบาท" name="roleId" defaultValue={values.roleId ?? ""} options={roles} required /><label className="block text-sm font-medium">{isNew ? "รหัสผ่านชั่วคราว" : "รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)"}<input required={isNew} name="password" type="password" minLength={12} className="mt-2 w-full rounded-md border bg-background px-3 py-2" /></label><label className="block text-sm font-medium">สถานะ<select name="status" defaultValue={values.status ?? "ACTIVE"} className="mt-2 w-full rounded-md border bg-background px-3 py-2"><option value="ACTIVE">ใช้งาน</option><option value="INACTIVE">ไม่ใช้งาน</option><option value="SUSPENDED">ระงับ</option></select></label><div className="sm:col-span-2"><Button disabled={pending}>{pending ? "กำลังบันทึก..." : "บันทึกผู้ใช้"}</Button></div></form>;
+}
+
+function Field({ label, name, type = "text", defaultValue, required = false }: { label: string; name: string; type?: string; defaultValue: string; required?: boolean }) { return <label className="block text-sm font-medium">{label}<input name={name} type={type} defaultValue={defaultValue} required={required} className="mt-2 w-full rounded-md border bg-background px-3 py-2" /></label>; }
+function Select({ label, name, defaultValue, options, required = false }: { label: string; name: string; defaultValue: string; options: Option[]; required?: boolean }) { return <label className="block text-sm font-medium">{label}<select name={name} defaultValue={defaultValue} required={required} className="mt-2 w-full rounded-md border bg-background px-3 py-2"><option value="">ไม่ระบุ</option>{options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select></label>; }

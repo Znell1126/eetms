@@ -1,0 +1,1 @@
+"use server";import{revalidatePath}from"next/cache";import{requireUser}from"@/lib/auth/guards";import{prisma}from"@/lib/prisma";export async function markNotificationReadAction(id:string){const u=await requireUser();await prisma.notification.updateMany({where:{id,userId:u.id},data:{readAt:new Date()}});revalidatePath("/notifications");}

@@ -1,0 +1,4 @@
+import { z } from "zod";
+export const energyMeterSchema = z.object({ code: z.string().trim().min(1).max(80), name: z.string().trim().min(1).max(250), energyType: z.enum(["ELECTRICITY", "WATER", "GAS", "STEAM", "FUEL", "OTHER"]), unit: z.string().trim().min(1).max(30), equipmentId: z.string().cuid().optional(), area: z.string().trim().max(150).optional(), multiplier: z.coerce.number().positive().max(1000000) });
+export const energyReadingSchema = z.object({ readingAt: z.coerce.date(), value: z.coerce.number().nonnegative(), note: z.string().trim().max(1000).optional() });
+export function energyConsumption(previous: number | null, current: number, multiplier: number) { if (previous === null) return null; if (current < previous) throw new Error("ค่ามิเตอร์ต้องไม่น้อยกว่าค่าก่อนหน้า"); return (current - previous) * multiplier; }

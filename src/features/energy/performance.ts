@@ -1,0 +1,6 @@
+import { z } from "zod";
+
+export const enpiSchema = z.object({ code:z.string().trim().min(1).max(80),name:z.string().trim().min(1).max(250),meterId:z.string().cuid(),denominatorLabel:z.string().trim().min(1).max(80),baselineStart:z.coerce.date(),baselineEnd:z.coerce.date(),baselineEnergy:z.coerce.number().positive(),baselineActivity:z.coerce.number().positive(),targetPercent:z.coerce.number().min(0).max(100).optional() }).refine(v=>v.baselineEnd>=v.baselineStart,{message:"ช่วง baseline ไม่ถูกต้อง",path:["baselineEnd"]});
+export const seuSchema = z.object({code:z.string().trim().min(1).max(80),name:z.string().trim().min(1).max(250),meterId:z.string().cuid().optional(),equipmentId:z.string().cuid().optional(),annualConsumption:z.coerce.number().nonnegative(),sharePercent:z.coerce.number().min(0).max(100),improvementPlan:z.string().trim().max(5000).optional(),responsible:z.string().trim().max(250).optional()}).refine(v=>v.meterId||v.equipmentId,{message:"ต้องเชื่อมมิเตอร์หรืออุปกรณ์"});
+export function enpiValue(energy:number,activity:number){if(activity<=0)throw new Error("กิจกรรมต้องมากกว่าศูนย์");return energy/activity;}
+export function enpiImprovement(baseline:number,current:number){if(baseline<=0)throw new Error("baseline ต้องมากกว่าศูนย์");return ((baseline-current)/baseline)*100;}

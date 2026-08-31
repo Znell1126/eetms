@@ -1,0 +1,1 @@
+import{describe,expect,it}from"vitest";import{safeAuditMetadata}from"../src/features/audit/audit";describe("audit",()=>{it("keeps only safe scalar metadata",()=>expect(safeAuditMetadata({name:"x",count:2,ok:true,secret:{token:"x"},missing:undefined})).toEqual({name:"x",count:2,ok:true}));});
