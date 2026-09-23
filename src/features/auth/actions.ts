@@ -19,7 +19,7 @@ export async function loginAction(_: ActionState, formData: FormData): Promise<A
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง" };
   const result = await authenticateWithPassword(parsed.data.email, parsed.data.password);
   if (!result.ok) return { error: result.message };
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function logoutAction() { await destroySession(); redirect("/login"); }

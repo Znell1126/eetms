@@ -2,7 +2,7 @@ import { BarChart3, CalendarDays, ClipboardCheck, Clock3, Factory, FolderKanban,
 import type { PermissionCode } from "@/types/auth";
 
 export const navigationItems: ReadonlyArray<{ href: string; label: string; icon: LucideIcon; permission?: PermissionCode }> = [
-  { href: "/", label: "แดชบอร์ด", icon: LayoutDashboard },
+  { href: "/dashboard", label: "แดชบอร์ด", icon: LayoutDashboard },
   { href: "/today", label: "งานวันนี้", icon: ClipboardCheck },
   { href: "/tasks", label: "งาน", icon: ClipboardCheck, permission: "task.read" },
   { href: "/submissions", label: "ผลงานที่ส่งมอบ", icon: ClipboardCheck, permission: "task.read" },
